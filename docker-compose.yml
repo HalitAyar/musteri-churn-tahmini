@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: churn_db
+    environment:
+      POSTGRES_USER: churn_user
+      POSTGRES_PASSWORD: churn_pass
+      POSTGRES_DB: churn_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # veritabani hazir olmadan uygulama baslamasin diye
+      test: ["CMD-SHELL", "pg_isready -U churn_user -d churn_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  uygulama:
+    build: .
+    container_name: churn_uygulama
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+    ports:
+      - "8501:8501"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
